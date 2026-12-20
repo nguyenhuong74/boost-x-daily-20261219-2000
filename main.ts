@@ -3,8 +3,9 @@
 // The entry itself is the list of quote-post addresses in POSTS.json.
 // This program guards that list before handing it over: it must hold
 // one to four https://x.com/<handle>/status/<id> addresses, every one
-// from the same handle, with no repeated status id and no placeholder
-// text left in. Only then is POSTS.json copied, byte for byte, into
+// from the same handle (never @makefunai's own posts, which the bounty
+// excludes), with no repeated status id and no placeholder text left
+// in. Only then is POSTS.json copied, byte for byte, into
 // the output directory, and the copy is compared with the source.
 //
 //   MAKEFUN_BOT_DIR     where POSTS.json lives   (default ".")
@@ -54,6 +55,9 @@ for (const post of posts) {
   const parts = ADDRESS.exec(post);
   if (!parts) refuse(`not an x.com status address: ${post}`);
   if (/^0+$/.test(parts[2])) refuse(`placeholder status id: ${parts[2]}`);
+  if (parts[1].toLowerCase() === "makefunai") {
+    refuse(`named post belongs to @makefunai itself: ${post}`);
+  }
   handles.add(parts[1].toLowerCase());
   if (ids.has(parts[2])) refuse(`status id listed twice: ${parts[2]}`);
   ids.add(parts[2]);
